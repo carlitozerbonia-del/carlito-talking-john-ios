@@ -1,0 +1,56 @@
+name: Build CarlitoTalkingJohn IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project CarlitoTalkingJohn.xcodeproj \
+            -scheme CarlitoTalkingJohn \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package CarlitoTalkingJohn.ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/CarlitoTalkingJohn.app Payload/
+          zip -r CarlitoTalkingJohn.ipa Payload
+          ls -lh CarlitoTalkingJohn.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarlitoTalkingJohn-ipa
+          path: CarlitoTalkingJohn.ipa
+
+      - name: Publish Release v2.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.0 CarlitoTalkingJohn.ipa \
+            --title "Carlito Talking John v2.0 (.ipa for iOS 16+)" \
+            --notes "Unsigned iOS 16+ SwiftUI app (.ipa) with Snow Limited, Old John, Modern, and Disco Party editions, Auto-Listen (3 min max), 5 custom voice pitches, 8-button soundboard, interactive tap/pet zones, and Bone Catch mini-game. Sideload with Sideloadly." \
+          || gh release upload v2.0 CarlitoTalkingJohn.ipa --clobber
