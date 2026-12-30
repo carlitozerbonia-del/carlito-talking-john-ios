@@ -1,0 +1,25 @@
+name: CarlitoTalkingJohn
+options:
+  bundleIdPrefix: com.carlito
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  CarlitoTalkingJohn:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: Carlito Talking John
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "2"
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Carlito Talking John listens to your voice so John can repeat what you say in funny voices!
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
